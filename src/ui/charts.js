@@ -7,8 +7,13 @@ const fmt = (v, d = 1) => {
   while (e < 6 && v > 0 && v < 0.5 / 10 ** e) e++;
   return v.toFixed(e);
 };
-// Decimals needed so neighboring axis ticks of this step still read apart.
-const stepDp = (step) => Math.max(0, Math.min(6, Math.ceil(-Math.log10(step || 1))));
+// Decimals needed to print every multiple of this axis step exactly (2.5 -> 1, 0.625 -> 3).
+const stepDp = (step) => {
+  let d = 0;
+  while (d < 7 && Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6 * Math.max(1, step * 10 ** d)) d++;
+  return d;
+};
+const tick = (v, step) => v.toFixed(stepDp(step));
 
 function niceMax(v) {
   if (v <= 0) return 1;
@@ -48,7 +53,7 @@ export function indelBars(data, opts = {}) {
   let g = '';
   for (let t = 0; t <= 4; t++) {
     const v = (ymax * t) / 4, y = T + (H - T - Bm) * (1 - t / 4);
-    g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${fmt(v, stepDp(ymax / 4))}%</text>`;
+    g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${tick(v, ymax / 4)}%</text>`;
   }
   for (let s = lo; s <= hi; s++) {
     const v = map.get(s) || 0;
@@ -92,7 +97,7 @@ export function positionPlot(positions, cut, guide, opts = {}) {
   }
   for (let t = 0; t <= 4; t++) {
     const v = (ymax * t) / 4, y = T + (H - T - Bm) * (1 - t / 4);
-    g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${fmt(v, stepDp(ymax / 4))}%</text>`;
+    g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${tick(v, ymax / 4)}%</text>`;
   }
   const line = (key) => positions.map((p, i) => `${i ? 'L' : 'M'}${X(p.j).toFixed(1)},${Y(p[key]).toFixed(1)}`).join('');
   const area = (key) => `${line(key)}L${X(m - 1)},${Y(0)}L${X(0)},${Y(0)}Z`;

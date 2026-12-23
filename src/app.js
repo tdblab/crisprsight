@@ -358,7 +358,7 @@ function ampliconSection(a, ai) {
   h += `<div class="section-title"><h2 style="font-size:20px">${esc(a.name)}</h2><span class="sub">${a.ref.length} bp reference, ${a.reads.toLocaleString()} reads matched, ${a.uniques.toLocaleString()} distinct sequences, aligned on ${esc(a.engine)} in ${a.alignSeconds.toFixed(1)} s</span></div>`;
   if (a.sites.length > 1) {
     const B = a.between;
-    h += `<div class="note"><strong>${a.sites.length} cut sites in this amplicon</strong> (${a.sites.map((st) => `after base ${st.cut}`).join(' and ')}). Each site is measured on its own below. Reads that join both cut sites by removing the DNA between them: <strong>${B.joined.toLocaleString()}</strong> of ${B.spanning.toLocaleString()} reads that cover both sites${B.sizes.length ? ` (most common size ${B.sizes[0][0]} bp)` : ''}. Short PCR products are copied more easily than full-length ones, so treat this share as an upper estimate.</div>`;
+    h += `<div class="note"><strong>${a.sites.length} cut sites in this amplicon</strong> (${a.sites.map((st) => `after base ${st.cut}`).join(' and ')}). Each site is measured on its own below. Reads that join both cut sites by removing the DNA between them: <strong>${B.joined.toLocaleString()}</strong>, which is ${a.sites.map((st, k) => `<strong>${pct((100 * (st.q.summary.reads - st.noJoin.reads)) / (st.q.summary.reads || 1))}</strong> of the reads at cut site ${k + 1}`).join(' and ')}${B.sizes.length ? ` (most common size ${B.sizes[0][0]} bp)` : ''}. Short PCR products are copied more easily than full-length ones, so treat this share as an upper estimate.</div>`;
   }
   a.sites.forEach((st, si) => {
     const x = siteView(a, st, si);

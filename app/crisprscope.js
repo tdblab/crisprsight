@@ -1271,7 +1271,12 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     while (e < 6 && v > 0 && v < 0.5 / 10 ** e) e++;
     return v.toFixed(e);
   };
-  var stepDp = (step) => Math.max(0, Math.min(6, Math.ceil(-Math.log10(step || 1))));
+  var stepDp = (step) => {
+    let d = 0;
+    while (d < 7 && Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6 * Math.max(1, step * 10 ** d)) d++;
+    return d;
+  };
+  var tick = (v, step) => v.toFixed(stepDp(step));
   function niceMax(v) {
     if (v <= 0) return 1;
     const p = Math.pow(10, Math.floor(Math.log10(v)));
@@ -1307,7 +1312,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     let g = "";
     for (let t = 0; t <= 4; t++) {
       const v = ymax * t / 4, y = T + (H - T - Bm) * (1 - t / 4);
-      g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${fmt(v, stepDp(ymax / 4))}%</text>`;
+      g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${tick(v, ymax / 4)}%</text>`;
     }
     for (let s = lo; s <= hi; s++) {
       const v = map.get(s) || 0;
@@ -1351,7 +1356,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     }
     for (let t = 0; t <= 4; t++) {
       const v = ymax * t / 4, y = T + (H - T - Bm) * (1 - t / 4);
-      g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${fmt(v, stepDp(ymax / 4))}%</text>`;
+      g += `<line class="grid" x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}"/><text class="tick" x="${L - 8}" y="${y}" text-anchor="end" dominant-baseline="central">${tick(v, ymax / 4)}%</text>`;
     }
     const line = (key) => positions.map((p, i) => `${i ? "L" : "M"}${X(p.j).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
     const area = (key) => `${line(key)}L${X(m - 1)},${Y(0)}L${X(0)},${Y(0)}Z`;
@@ -1933,7 +1938,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     if (site) cut = site.cut;
     else {
       status("Looking for the cut site in the traces", null);
-      await tick();
+      await tick2();
       auto = findCutFromTraces(ok.filter((t) => t !== control), ref);
       if (!auto) return showError("No guide was given, and the traces did not show a clear indel to locate the cut site. Please paste the guide sequence.");
       cut = auto.cut;
@@ -1942,7 +1947,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     const out = [];
     for (let i = 0; i < traces.length; i++) {
       status(`Analyzing trace ${i + 1} of ${traces.length}`, i / traces.length);
-      await tick();
+      await tick2();
       const t = traces[i];
       if (t.error) {
         out.push({ name: t.name, error: t.error });
@@ -1969,7 +1974,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     statusDone(`Done in ${res.seconds.toFixed(1)} s`);
     renderCurrent();
   }
-  var tick = () => new Promise((r) => setTimeout(r, 0));
+  var tick2 = () => new Promise((r) => setTimeout(r, 0));
   function renderCurrent() {
     if (state.mode === "about") return;
     const res = state.results[state.mode];
@@ -2180,7 +2185,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
     h += `<div class="section-title"><h2 style="font-size:20px">${esc2(a.name)}</h2><span class="sub">${a.ref.length} bp reference, ${a.reads.toLocaleString()} reads matched, ${a.uniques.toLocaleString()} distinct sequences, aligned on ${esc2(a.engine)} in ${a.alignSeconds.toFixed(1)} s</span></div>`;
     if (a.sites.length > 1) {
       const B2 = a.between;
-      h += `<div class="note"><strong>${a.sites.length} cut sites in this amplicon</strong> (${a.sites.map((st) => `after base ${st.cut}`).join(" and ")}). Each site is measured on its own below. Reads that join both cut sites by removing the DNA between them: <strong>${B2.joined.toLocaleString()}</strong> of ${B2.spanning.toLocaleString()} reads that cover both sites${B2.sizes.length ? ` (most common size ${B2.sizes[0][0]} bp)` : ""}. Short PCR products are copied more easily than full-length ones, so treat this share as an upper estimate.</div>`;
+      h += `<div class="note"><strong>${a.sites.length} cut sites in this amplicon</strong> (${a.sites.map((st) => `after base ${st.cut}`).join(" and ")}). Each site is measured on its own below. Reads that join both cut sites by removing the DNA between them: <strong>${B2.joined.toLocaleString()}</strong>, which is ${a.sites.map((st, k) => `<strong>${pct(100 * (st.q.summary.reads - st.noJoin.reads) / (st.q.summary.reads || 1))}</strong> of the reads at cut site ${k + 1}`).join(" and ")}${B2.sizes.length ? ` (most common size ${B2.sizes[0][0]} bp)` : ""}. Short PCR products are copied more easily than full-length ones, so treat this share as an upper estimate.</div>`;
     }
     a.sites.forEach((st, si) => {
       const x = siteView(a, st, si);
