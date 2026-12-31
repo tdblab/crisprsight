@@ -1,4 +1,4 @@
-# CRISPRscope
+# crisprscope
 
 **See and measure your CRISPR edits, right in your browser.**
 
