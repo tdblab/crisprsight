@@ -42,7 +42,7 @@ Open the web page, or download this repository and double-click `index.html`. It
 2. Optionally paste your guide (20 nt, without the PAM).
 3. Drop your .ab1 files, or your FASTQ files, and press **Analyze**.
 
-Press **Load demo** to try it on real data from a butterfly (*Bicyclus anynana*) *spalt* CRISPR experiment: Sanger traces from an injected animal and four clones, and a subset of Illumina amplicon reads.
+Press **Load demo** to try it on real data from a butterfly (*Bicyclus anynana*) *spalt* CRISPR experiment: Sanger traces from an injected animal and nine clones, and a subset of Illumina amplicon reads.
 
 ## Terms used
 
