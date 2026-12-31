@@ -1,8 +1,8 @@
-# crisprscope
+# CRISPRSight
 
 **See and measure your CRISPR edits, right in your browser.**
 
-CRISPRscope finds the insertions and deletions (indels) that CRISPR leaves at a cut site and tells you how common each one is. It works with:
+CRISPRSight finds the insertions and deletions (indels) that CRISPR leaves at a cut site and tells you how common each one is. It works with:
 
 - **Sanger traces** (.ab1): edited PCR products with a mix of alleles, or clean traces from single clones
 - **Amplicon sequencing** (.fastq or .fastq.gz): Illumina read pairs, or single reads from Nanopore or PacBio
@@ -26,17 +26,17 @@ Everything runs on your own computer. Your files are never uploaded anywhere.
 - A list of reads that matched none of your references, so you can spot other amplicons in the same run
 
 **Both modes**
-- Guide sequence optional: without one, CRISPRscope finds the cut site from your data and lists the SpCas9 guides that would cut there
+- Guide sequence optional: without one, CRISPRSight finds the cut site from your data and lists the SpCas9 guides that would cut there
 - Downloads as CSV tables and SVG figures, and printing to PDF
 - Light and dark themes
 
 ## Fast on your own hardware
 
-Lining reads up against the reference is the slow step. CRISPRscope runs it on your graphics card through WebGPU when your browser supports it (recent Chrome and Edge, and other browsers as they add WebGPU). Otherwise it uses all of your processor cores. Both give identical results, and the graphics card result is checked against the processor on a sample of reads before it is used.
+Lining reads up against the reference is the slow step. CRISPRSight runs it on your graphics card through WebGPU when your browser supports it (recent Chrome and Edge, and other browsers as they add WebGPU). Otherwise it uses all of your processor cores. Both give identical results, and the graphics card result is checked against the processor on a sample of reads before it is used.
 
 ## How to use
 
-Open the web page, or download this repository and double-click `index.html`. It works offline too, with no installation. A full illustrated manual is in [docs/CRISPRscope_Manual.pdf](docs/CRISPRscope_Manual.pdf).
+Open the web page, or download this repository and double-click `index.html`. It works offline too, with no installation. A full illustrated manual is in [docs/CRISPRSight_Manual.pdf](docs/CRISPRSight_Manual.pdf).
 
 1. Paste the wild-type reference sequence of your amplicon.
 2. Optionally paste your guide (20 nt, without the PAM).
