@@ -143,7 +143,7 @@ export class GpuAligner {
     const module = device.createShaderModule({ code: WGSL });
     g.pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
     const err = await device.popErrorScope();
-    if (err) { console.warn('CRISPRscope GPU disabled:', err.message); device.destroy(); return null; }
+    if (err) { console.warn('CRISPRSight GPU disabled:', err.message); device.destroy(); return null; }
     g.verified = false;
     return g;
   }

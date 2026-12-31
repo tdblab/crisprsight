@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CRISPRscope: see your CRISPR edits</title>
+  <title>CRISPRSight: see your CRISPR edits</title>
   <meta name="description" content="Find and measure CRISPR insertions and deletions from Sanger traces or amplicon sequencing. Runs entirely in your browser; your data never leaves your computer." />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="assets/style.css" />
-  <script>try { const t = localStorage.getItem('crisprscope-theme'); if (t) document.documentElement.dataset.theme = t; else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  <script>try { const t = localStorage.getItem('crisprsight-theme'); if (t) document.documentElement.dataset.theme = t; else if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <img src="assets/favicon.svg" alt="" class="logo" />
       <div>
-        <div class="brand-name">CRISPR<span>scope</span></div>
+        <div class="brand-name">CRISPR<span>Sight</span></div>
         <div class="brand-tag">See and measure your CRISPR edits</div>
       </div>
     </div>
@@ -61,7 +61,7 @@
 
       <label class="field">
         <span class="field-label">Guide sequence(s) <em>optional</em></span>
-        <span class="hint">20 nt protospacer, without the PAM, one per line. Leave empty and CRISPRscope will find the cut site from your data.</span>
+        <span class="hint">20 nt protospacer, without the PAM, one per line. Leave empty and CRISPRSight will find the cut site from your data.</span>
         <textarea id="guideInput" rows="2" spellcheck="false" placeholder="ACAGAATGCCCCGTCAACGC"></textarea>
         <span class="mini" id="guideInfo"></span>
       </label>
@@ -142,19 +142,19 @@
 
   <section class="about hidden" id="about">
     <div class="about-inner">
-      <h2>How CRISPRscope works</h2>
-      <p class="lead">CRISPRscope compares sequencing reads from edited samples with the original (wild-type) sequence and reports which insertions and deletions (indels) are present at the cut site, and how common each one is.</p>
+      <h2>How CRISPRSight works</h2>
+      <p class="lead">CRISPRSight compares sequencing reads from edited samples with the original (wild-type) sequence and reports which insertions and deletions (indels) are present at the cut site, and how common each one is.</p>
 
       <div class="about-grid">
         <article>
           <h3>Sanger traces</h3>
-          <p>When a sample has a mix of edits, the trace looks clean up to the cut site and then turns into overlapping peaks. CRISPRscope lines the trace up with the reference, finds where the mess begins, and then works out which mix of shifted copies of the reference (for example 20% with a 4 bp deletion and 10% with a 1 bp insertion) best explains the overlapping peaks. This is the same idea used by the TIDE and ICE tools.</p>
-          <p>For single clones the trace stays clean, so CRISPRscope also reads the exact edited sequence directly.</p>
+          <p>When a sample has a mix of edits, the trace looks clean up to the cut site and then turns into overlapping peaks. CRISPRSight lines the trace up with the reference, finds where the mess begins, and then works out which mix of shifted copies of the reference (for example 20% with a 4 bp deletion and 10% with a 1 bp insertion) best explains the overlapping peaks. This is the same idea used by the TIDE and ICE tools.</p>
+          <p>For single clones the trace stays clean, so CRISPRSight also reads the exact edited sequence directly.</p>
         </article>
         <article>
           <h3>Amplicon sequencing</h3>
           <p>Reads are trimmed where their quality drops, read pairs are joined where they overlap, and identical reads are counted together. Each different read is then lined up against the reference to find indels, much like CRISPResso2. A read counts as edited when an insertion or deletion touches a small window around the cut site.</p>
-          <p>Lining up reads is the slow part, so CRISPRscope runs it on your graphics card (WebGPU) when the browser allows, and otherwise spreads it over all your processor cores. Both give the same answer; the GPU result is checked against the processor on a sample before it is used.</p>
+          <p>Lining up reads is the slow part, so CRISPRSight runs it on your graphics card (WebGPU) when the browser allows, and otherwise spreads it over all your processor cores. Both give the same answer; the GPU result is checked against the processor on a sample before it is used.</p>
         </article>
         <article>
           <h3>What the numbers mean</h3>
@@ -168,7 +168,7 @@
         </article>
         <article>
           <h3>Your data stays with you</h3>
-          <p>CRISPRscope is a static web page. Files are read by your browser and processed on your own computer; nothing is sent to a server. You can even save the page and use it offline.</p>
+          <p>CRISPRSight is a static web page. Files are read by your browser and processed on your own computer; nothing is sent to a server. You can even save the page and use it offline.</p>
           <h3>Good to know</h3>
           <p>Mosaic animals contain cells with different edits, so the numbers describe the share of DNA copies (alleles) that are edited, not the number of edited cells. Nanopore reads have more sequencing errors in repeats of the same base, so very small indels from Nanopore data should be checked carefully.</p>
         </article>
@@ -176,8 +176,8 @@
     </div>
   </section>
 
-  <footer class="foot">CRISPRscope runs entirely in your browser. <span id="footVersion"></span></footer>
+  <footer class="foot">CRISPRSight runs entirely in your browser. <span id="footVersion"></span></footer>
 
-  <script src="app/crisprscope.js"></script>
+  <script src="app/crisprsight.js"></script>
 </body>
 </html>

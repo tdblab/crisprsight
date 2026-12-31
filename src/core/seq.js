@@ -1,4 +1,4 @@
-// Basic sequence helpers shared by every part of CRISPRscope.
+// Basic sequence helpers shared by every part of CRISPRSight.
 
 export const BASES = 'ACGTN';
 const CODE = new Uint8Array(256).fill(4);

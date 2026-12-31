@@ -1,4 +1,4 @@
-// CRISPRscope user interface.
+// CRISPRSight user interface.
 import { parseFastaText, locateGuide, guidesNear, cleanSeq } from './core/seq.js';
 import { parseAB1 } from './core/ab1.js';
 import { analyzeTrace, findCutFromTraces } from './core/sanger.js';
@@ -26,7 +26,7 @@ const state = { mode: 'sanger', sanger: [], ngs: { r1: null, r2: null }, results
 $('themeBtn').onclick = () => {
   const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('crisprscope-theme', t); } catch (e) {}
+  try { localStorage.setItem('crisprsight-theme', t); } catch (e) {}
   renderCurrent();
 };
 
@@ -196,12 +196,12 @@ $('results').dataset.empty = $('results').innerHTML;
 function demoBanner(mode) {
   if (!state.demoNote[mode]) return '';
   return `<div class="note"><strong>Demo data.</strong> ${mode === 'sanger'
-    ? 'Sanger traces from a butterfly (<em>Bicyclus anynana</em>) <em>spalt</em> CRISPR experiment: one PCR product from an injected animal and nine TOPO clones of the target site. Clone 5 is wild type and is used as the control. The guide is entered as its reverse complement, as often happens; CRISPRscope recognizes this from the PAM.'
-    : 'Illumina reads (the first 30,000 read pairs) from a butterfly <em>spalt</em> CRISPR experiment. The run also contains other amplicons, which show up as reads that did not match the reference. The guide is entered as its reverse complement; CRISPRscope recognizes this from the PAM.'}</div>`;
+    ? 'Sanger traces from a butterfly (<em>Bicyclus anynana</em>) <em>spalt</em> CRISPR experiment: one PCR product from an injected animal and nine TOPO clones of the target site. Clone 5 is wild type and is used as the control. The guide is entered as its reverse complement, as often happens; CRISPRSight recognizes this from the PAM.'
+    : 'Illumina reads (the first 30,000 read pairs) from a butterfly <em>spalt</em> CRISPR experiment. The run also contains other amplicons, which show up as reads that did not match the reference. The guide is entered as its reverse complement; CRISPRSight recognizes this from the PAM.'}</div>`;
 }
 
 function guideNote(site, candidates, autoText) {
-  if (site) return `<div class="note">Guide <code>${esc(site.protospacer || site.guide)}</code> found on the ${site.strand} strand (PAM <code>${esc(site.pam)}</code>). Cut site after reference base ${site.cut}.${site.flipped ? ' The guide was entered as its reverse complement; CRISPRscope used the orientation with an NGG PAM.' : ''}${site.pamOk === false ? ' <strong>No NGG PAM next to this guide.</strong> Check the guide sequence or the cut position setting.' : ''}</div>`;
+  if (site) return `<div class="note">Guide <code>${esc(site.protospacer || site.guide)}</code> found on the ${site.strand} strand (PAM <code>${esc(site.pam)}</code>). Cut site after reference base ${site.cut}.${site.flipped ? ' The guide was entered as its reverse complement; CRISPRSight used the orientation with an NGG PAM.' : ''}${site.pamOk === false ? ' <strong>No NGG PAM next to this guide.</strong> Check the guide sequence or the cut position setting.' : ''}</div>`;
   const list = (candidates || []).slice(0, 4).map((c) => `<div><code>${esc(c.protospacer)}</code> <code>${esc(c.pam)}</code> <span class="mini">${c.strand} strand, cuts after base ${c.cut}</span></div>`).join('');
   return `<div class="note warn"><strong>Cut site found from the data</strong> (${autoText}). ${list ? 'SpCas9 guides that would cut here:' : 'No SpCas9 (NGG) guide matches this spot exactly.'}${list ? `<div class="guides-list">${list}</div>` : ''} Paste your guide on the left to lock the cut site.</div>`;
 }
@@ -255,14 +255,14 @@ function renderSanger(R) {
     </tbody></table></div></div>`;
   const cloneFig = sangerCloneFigure(R);
   if (cloneFig) {
-    figs.set('sanger-clones', { name: 'crisprscope_single_allele_traces', make: () => sangerCloneFigure(R) });
+    figs.set('sanger-clones', { name: 'crisprsight_single_allele_traces', make: () => sangerCloneFigure(R) });
     h += `<div class="card"><div class="card-head"><div><h3>Sequences of single-allele traces</h3><div class="sub">The exact sequence around the cut in clean traces (for example clones), read from the base calls and lined up with the reference.</div></div>${expButtons('sanger-clones')}</div><div class="fig-wrap">${cloneFig}</div></div>`;
   }
   h += `<div id="traceDetail"></div>`;
   $('results').innerHTML = h;
   bindExports($('results'));
   $('results').querySelectorAll('tr.clickable').forEach((tr) => (tr.onclick = () => { R.sel = +tr.dataset.i; renderSanger(R); $('traceDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  $('csvSanger').onclick = () => downloadText('crisprscope_sanger.csv', sangerCsv(R));
+  $('csvSanger').onclick = () => downloadText('crisprsight_sanger.csv', sangerCsv(R));
   renderTraceDetail(R);
 }
 function shortTrace(n) { return n.replace(/^[0-9a-f]{8}-/, '').replace(/\.ab1$/i, ''); }
@@ -297,9 +297,9 @@ function renderTraceDetail(R) {
   $('tNext').onclick = () => { center = Math.min(t.trace.peaks.length - 35, center + 50); draw(); };
   $('tCut').onclick = () => { center = t.traceCut; draw(); };
   const nm = shortTrace(t.name);
-  figs.set('trace-chrom', { name: `crisprscope_${nm}_chromatogram`, make: () => traceSvg(t, R.ref, center, 60) });
-  figs.set('trace-comp', { name: `crisprscope_${nm}_allele_mix`, make: () => compositionBars(t.composition || []) });
-  figs.set('trace-ab', { name: `crisprscope_${nm}_signal`, make: (W) => aberrantPlot(t.aberrant, ctrl ? ctrl.aberrant : null, t.traceCut, t.window, { W }) });
+  figs.set('trace-chrom', { name: `crisprsight_${nm}_chromatogram`, make: () => traceSvg(t, R.ref, center, 60) });
+  figs.set('trace-comp', { name: `crisprsight_${nm}_allele_mix`, make: () => compositionBars(t.composition || []) });
+  figs.set('trace-ab', { name: `crisprsight_${nm}_signal`, make: (W) => aberrantPlot(t.aberrant, ctrl ? ctrl.aberrant : null, t.traceCut, t.window, { W }) });
   bindExports(box);
   window.onresize = draw;
 }
@@ -338,9 +338,9 @@ function renderNgs(R) {
       const sel = el.querySelector('[data-nalleles]');
       if (sel) sel.onchange = () => { el.querySelector('.allele-fig-wrap').innerHTML = ngsAlleleFigure(x, +sel.value); };
       const b = el.querySelector('[data-csv]');
-      if (b) b.onclick = () => downloadText(`crisprscope_${x.file}_alleles.csv`, allelesCsv(x));
+      if (b) b.onclick = () => downloadText(`crisprsight_${x.file}_alleles.csv`, allelesCsv(x));
       const s = el.querySelector('[data-csvpos]');
-      if (s) s.onclick = () => downloadText(`crisprscope_${x.file}_positions.csv`, positionsCsv(x));
+      if (s) s.onclick = () => downloadText(`crisprsight_${x.file}_positions.csv`, positionsCsv(x));
     });
   });
 }
@@ -398,10 +398,10 @@ function siteSection(a, id) {
   h += `<div class="card"><div class="card-head"><div><h3>Where the changes are</h3><div class="sub">Share of reads with a deletion or insertion at each position. A peak at the cut site is what real CRISPR edits look like; flat noise elsewhere is sequencing error.</div></div><div class="tool-row">${expButtons(`pos-${id}`)}<button class="btn small" data-csvpos>CSV</button></div></div>${positionPlot(q.positions, a.cut, a.guide)}</div>`;
   // figures for export
   const nm = a.file;
-  figs.set(`donut-${id}`, { name: `crisprscope_${nm}_outcome`, make: () => outcomeFigure(parts, N, pct(eff)) });
-  figs.set(`hist-${id}`, { name: `crisprscope_${nm}_indel_sizes`, make: (W) => indelBars(hist, { min: -maxDel, max: 15, W }) });
-  figs.set(`pos-${id}`, { name: `crisprscope_${nm}_indel_positions`, make: (W) => positionPlot(q.positions, a.cut, a.guide, { W }) });
-  figs.set(`alleles-${id}`, { name: `crisprscope_${nm}_alleles`, make: () => ngsAlleleFigure(a, +(document.querySelector(`#site-${id} [data-nalleles]`)?.value || 10)) });
+  figs.set(`donut-${id}`, { name: `crisprsight_${nm}_outcome`, make: () => outcomeFigure(parts, N, pct(eff)) });
+  figs.set(`hist-${id}`, { name: `crisprsight_${nm}_indel_sizes`, make: (W) => indelBars(hist, { min: -maxDel, max: 15, W }) });
+  figs.set(`pos-${id}`, { name: `crisprsight_${nm}_indel_positions`, make: (W) => positionPlot(q.positions, a.cut, a.guide, { W }) });
+  figs.set(`alleles-${id}`, { name: `crisprsight_${nm}_alleles`, make: () => ngsAlleleFigure(a, +(document.querySelector(`#site-${id} [data-nalleles]`)?.value || 10)) });
   h += `<div class="card"><div class="card-head"><div><h3>Allele figure</h3><div class="sub">The most common alleles, ready for a paper. Bases are colored, deletions are dashes and insertions are purple bars.</div></div>
     <div class="tool-row"><label class="mini">Show <select data-nalleles style="width:auto;padding:4px 8px"><option>5</option><option selected>10</option><option>15</option><option>20</option></select> alleles</label>${expButtons(`alleles-${id}`)}</div></div>
     <div class="fig-wrap allele-fig-wrap">${ngsAlleleFigure(a, 10)}</div></div>`;
@@ -533,7 +533,7 @@ $('demoBtn').onclick = async () => {
   status('Loading demo files', null);
   try {
     const key = state.mode === 'sanger' ? 'sanger' : 'ngs';
-    const g = window.CRISPRSCOPE_DEMO || (window.CRISPRSCOPE_DEMO = {});
+    const g = window.CRISPRSIGHT_DEMO || (window.CRISPRSIGHT_DEMO = {});
     if (!g[key]) await loadScript(`demo/demo-${key}.js`);
     const d = g[key];
     $('refInput').value = d.reference;
